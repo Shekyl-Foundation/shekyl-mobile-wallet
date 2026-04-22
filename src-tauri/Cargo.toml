@@ -1,0 +1,76 @@
+# Copyright (c) 2026, The Shekyl Foundation
+# BSD-3-Clause
+
+[package]
+name = "shekyl-mobile-wallet"
+version = "0.1.0-alpha.1"
+description = "Shekyl mobile example wallet (Android-first Tauri 2)"
+authors = ["The Shekyl Foundation"]
+license = "BSD-3-Clause"
+repository = "https://github.com/Shekyl-Foundation/shekyl-mobile-wallet"
+edition = "2021"
+
+[lib]
+name = "shekyl_mobile_wallet_lib"
+# `staticlib` is needed on iOS; `cdylib` is needed on Android; `rlib` for cargo tests.
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+# ─────────────────────────────────────────────────────────────────────
+# Dependencies
+#
+# NOTE: No `shekyl-ffi`, no `shekyl-wallet-rpc`. This project is pure-Rust
+# to remain cross-compilable for Android NDK targets.
+# ─────────────────────────────────────────────────────────────────────
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+tokio-util = "0.7"
+rusqlite = { version = "0.32", features = ["bundled"] }
+chacha20poly1305 = "0.10"
+rand_core = { version = "0.6", features = ["std"] }
+zeroize = { version = "1", features = ["alloc", "zeroize_derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+hex = "0.4"
+thiserror = "2"
+sha2 = "0.10"
+curve25519-dalek = { version = "4", features = ["zeroize"] }
+
+# Pure-Rust Shekyl crates (no C++ linkage).
+shekyl-scanner = { path = "../../shekyl-core/rust/shekyl-scanner", features = ["rust-scanner"] }
+shekyl-address = { path = "../../shekyl-core/rust/shekyl-address" }
+shekyl-crypto-pq = { path = "../../shekyl-core/rust/shekyl-crypto-pq" }
+shekyl-rpc = { path = "../../shekyl-core/rust/shekyl-oxide/shekyl-oxide/rpc" }
+shekyl-simple-request-rpc = { path = "../../shekyl-core/rust/shekyl-oxide/shekyl-oxide/rpc/simple-request" }
+
+# FOLLOWUP: wire shekyl-tx-builder when on-device signing is productionized.
+# Gate the dependency behind a cargo feature until the transfer() path is complete
+# so early Android builds aren't blocked on proof-crate cross-compilation issues.
+shekyl-tx-builder = { path = "../../shekyl-core/rust/shekyl-tx-builder", optional = true }
+
+# ─────────────────────────────────────────────────────────────────────
+# Mobile-only dependencies.
+#
+# `tauri-plugin-biometric` exists only on mobile targets. Behind a cfg gate
+# so desktop `cargo tauri dev` still compiles.
+# ─────────────────────────────────────────────────────────────────────
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-biometric = "2"
+
+[features]
+default = []
+# Enables transfer() with on-device FCMP++ signing. Off by default because
+# the prover path + JIT curve-tree path fetch is a separate spike (see
+# docs/ARCHITECTURE.md §Non-goals).
+on-device-sign = ["dep:shekyl-tx-builder"]
+
+[dev-dependencies]
+proptest = "1"
