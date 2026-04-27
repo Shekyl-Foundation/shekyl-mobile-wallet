@@ -21,7 +21,7 @@ tauri-build = { version = "2", features = [] }
 # ─────────────────────────────────────────────────────────────────────
 # Dependencies
 #
-# NOTE: No `shekyl-ffi`, no `shekyl-wallet-rpc`. This project is pure-Rust
+# NOTE: No `shekyl-ffi`, no `shekyl-engine-rpc`. This project is pure-Rust
 # to remain cross-compilable for Android NDK targets.
 # ─────────────────────────────────────────────────────────────────────
 [dependencies]

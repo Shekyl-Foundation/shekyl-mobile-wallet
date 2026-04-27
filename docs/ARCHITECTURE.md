@@ -34,7 +34,7 @@
 cross-compilable to Android NDK targets and iOS without changes:
 
 - No `shekyl-ffi` (the C++ wallet2 bridge used by the desktop wallet).
-- No `shekyl-wallet-rpc` (another C++-linked crate).
+- No `shekyl-engine-rpc` (another C++-linked crate).
 - No `externalBin` or sidecar binaries in `tauri.conf.json`.
 
 ## Data flow: sync
