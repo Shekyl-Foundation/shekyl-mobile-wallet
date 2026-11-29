@@ -90,10 +90,14 @@ export JAVA_HOME=/path/to/jdk-17
 
 rustup target add \
   aarch64-linux-android \
-  armv7-linux-androideabi \
-  i686-linux-android \
   x86_64-linux-android
 ```
+
+Shekyl is 64-bit only. shekyl-core retired its 32-bit targets on security grounds in
+`v3.1.0-alpha.5`: the post-quantum crates' constant-time guarantees assume native 64-bit
+arithmetic, and `shekyl-crypto-pq`, which this wallet links, refuses to compile for a 32-bit
+target. So the Android ABIs are `arm64-v8a` (devices) and `x86_64` (emulators), and `armv7` and
+`x86` (i686) are not built.
 
 Then initialise and build:
 
